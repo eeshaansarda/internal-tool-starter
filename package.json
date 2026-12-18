@@ -82,6 +82,8 @@
     "test:e2e": "playwright install chromium && playwright test",
     "check": "pnpm design:check && pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm knip",
     "verify": "pnpm check && pnpm build && pnpm test:e2e",
-    "prepare": "lefthook install || true"
+    "prepare": "node scripts/install-hooks.mjs",
+    "remove-example": "tsx scripts/remove-example.mts",
+    "migrations:lock": "LOCK_MIGRATIONS=true vitest run tests/unit/migrations.test.ts"
   }
 }

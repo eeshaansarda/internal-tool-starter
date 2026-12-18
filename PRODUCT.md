@@ -2,7 +2,7 @@
 
 <!-- impeccable:product-schema 1 -->
 
-Not filled in yet. Agents: run the Impeccable skill (`/impeccable init`) and interview the person in plain language, then replace each question below with their confirmed answer. Do not copy the example request tracker as the product.
+Not filled in yet. Agents: run the interview in `AGENTS.md` (plain language, three rounds), then replace each question below with their confirmed answer. Do not copy the example request tracker as the product.
 
 ## Platform
 

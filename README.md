@@ -9,26 +9,27 @@ It works with any AI coding tool that reads `AGENTS.md` (Claude Code, Codex, Cur
 1. Install [Node.js 24 or newer](https://nodejs.org) and [pnpm](https://pnpm.io/installation).
 2. Copy this repository (use "Use this template" on GitHub, or clone it) and open the folder in your AI tool.
 3. Run `pnpm install`, then `pnpm dev` and open http://localhost:3000. You are signed in as a fake admin and the app uses a local database; nothing needs setting up.
-4. Tell your AI tool: "Read AGENTS.md and interview me about the tool I want." It fills in `PRODUCT.md` (what the tool is for and its scope), `DESIGN.md` (look and feel) and `docs/data.md` (your data).
+4. Tell your AI tool: "Read AGENTS.md and interview me about the tool I want." It asks about a dozen plain questions in three rounds and fills in `PRODUCT.md` (what the tool is for and its scope), `docs/data.md` (your data) and, from a choice of two looks, `DESIGN.md`.
 5. Ask for features one at a time. The AI follows the recipes in `.agents/skills`, and `pnpm check` must pass before work counts as done.
 
 ## Commands
 
-| Command       | What it does                                                              |
-| ------------- | ------------------------------------------------------------------------- |
-| `pnpm dev`    | Run the tool locally                                                      |
-| `pnpm check`  | Fast checks: design, types, lint rules, formatting, tests, unused code    |
-| `pnpm verify` | Everything in `check`, plus a production build and browser tests          |
-| `pnpm design` | Rebuild the theme after editing `DESIGN.md` (`--preset forest` to switch) |
-| `pnpm format` | Fix formatting                                                            |
+| Command               | What it does                                                              |
+| --------------------- | ------------------------------------------------------------------------- |
+| `pnpm dev`            | Run the tool locally                                                      |
+| `pnpm check`          | Fast checks: design, types, lint rules, formatting, tests, unused code    |
+| `pnpm verify`         | Everything in `check`, plus a production build and browser tests          |
+| `pnpm design`         | Rebuild the theme after editing `DESIGN.md` (`--preset forest` to switch) |
+| `pnpm format`         | Fix formatting                                                            |
+| `pnpm remove-example` | Delete the example request tracker once your first real feature exists    |
 
 ## Design languages
 
-`DESIGN.md` is the single source of colours, type and spacing. Two presets ship in `design/presets`: `neutral` (dense, blue) and `forest` (roomy, green). Switch with `pnpm design --preset forest`, or have your AI tool use the bundled [Impeccable](https://impeccable.style) skill to design your own. Impeccable downloads its style catalogue from its own website and may ask whether to send anonymous usage data; answer as you like.
+`DESIGN.md` is the single source of colours, type and spacing. Two presets ship in `design/presets`: `neutral` (dense, blue) and `forest` (roomy, green). Your AI tool shows you both and runs `pnpm design --preset <name>` for the one you pick. If neither fits, it edits the colours in `DESIGN.md` from your words and runs `pnpm design`. The bundled [Impeccable](https://impeccable.style) skill is optional polish for later; its live design pages open a browser and need you to click, and some of its tools download a helper program into your home folder.
 
 ## Scope
 
-`PRODUCT.md` starts as an empty template; your AI tool fills it in through the Impeccable interview. It records what the tool does, what it does not do and who may use it. Agents read it first and ask before building outside it.
+`PRODUCT.md` starts as an empty template; your AI tool fills it in through the interview in `AGENTS.md`. It records what the tool does, what it does not do and who may use it. Agents read it first and ask before building outside it.
 
 ## Sign-in
 

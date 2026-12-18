@@ -1,6 +1,6 @@
 # Data
 
-Fill this in with the person who knows the data. Agents: ask these questions and write the answers here.
+Fill this in with the person who knows the data. Agents: ask these questions in round 2 of the interview in `AGENTS.md` and write the answers here.
 
 ## Where does the data come from?
 

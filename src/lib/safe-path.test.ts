@@ -13,12 +13,12 @@ describe('safeReturnPath keeps people on this site after sign-in', () => {
     '/%0a/evil.com',
     '//[',
     '/login',
-    '/api/requests'
+    '/api/orders'
   ])('refuses %s', (candidate) => {
     expect(safeReturnPath(candidate)).toBe('/')
   })
 
-  it.each(['/requests', '/requests?q=a%20b&status=open', '/requests/12#notes'])(
+  it.each(['/orders', '/orders?q=a%20b&status=open', '/orders/12#notes'])(
     'keeps %s',
     (candidate) => {
       expect(safeReturnPath(candidate)).toBe(candidate)

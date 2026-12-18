@@ -2,7 +2,7 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": [
     "src/app/**/{page,layout,route,not-found,forbidden,unauthorized,error}.{ts,tsx}",
-    "scripts/*.mts",
+    "scripts/*.{mts,mjs}",
     "eslint/rules/*.test.mts",
     "tests/**/*.{ts,mts}"
   ],

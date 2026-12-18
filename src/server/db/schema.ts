@@ -1,7 +1,7 @@
 import 'server-only'
 import type { Db } from './types'
 
-const MIGRATIONS = [
+export const MIGRATIONS = [
   `CREATE TABLE IF NOT EXISTS app_user (
     email text PRIMARY KEY,
     name text NOT NULL,

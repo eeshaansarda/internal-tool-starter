@@ -52,7 +52,7 @@ const TABLE_HOOK_BAN = {
   name: '@tanstack/react-table',
   importNames: ['useReactTable'],
   message:
-    'Call useSortableTable(rows, columns) from src/platform/use-sortable-table.ts instead of useReactTable directly (see src/features/requests/ui/requests-table.tsx).'
+    'Call useSortableTable(rows, columns) from src/platform/use-sortable-table.ts instead of useReactTable directly (see src/platform/use-sortable-table.ts).'
 }
 
 const BROWSER_ONLY_BAN = [

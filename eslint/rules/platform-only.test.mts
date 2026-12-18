@@ -16,14 +16,14 @@ plainRuleTester.run('platform-only', platformOnly, {
     {
       name: 'a custom hook used in a feature',
       code: 'useDebouncedCallback(() => {}, 5)',
-      filename: '/repo/src/features/requests/ui/filters.tsx'
+      filename: '/repo/src/features/orders/ui/filters.tsx'
     }
   ],
   invalid: [
     {
       name: 'useEffect in a feature',
       code: 'function A() { useEffect(() => {}, []) }',
-      filename: '/repo/src/features/requests/ui/filters.tsx',
+      filename: '/repo/src/features/orders/ui/filters.tsx',
       errors: [{ messageId: 'effect', data: { name: 'useEffect' } }]
     },
     {
