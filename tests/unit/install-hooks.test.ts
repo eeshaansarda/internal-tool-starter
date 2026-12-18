@@ -6,12 +6,26 @@ import { describe, expect, it } from 'vitest'
 
 const SCRIPT = `${import.meta.dirname}/../../scripts/install-hooks.mjs`
 
+const REPOSITORY_VARIABLES = new Set(
+  execFileSync('git', ['rev-parse', '--local-env-vars'], { encoding: 'utf8' }).split('\n')
+)
+
+function initRepository(folder: string): void {
+  const env: NodeJS.ProcessEnv = {
+    ...Object.fromEntries(
+      Object.entries(process.env).filter(([name]) => !REPOSITORY_VARIABLES.has(name))
+    ),
+    NODE_ENV: 'test'
+  }
+  execFileSync('git', ['init', '--quiet'], { cwd: folder, env })
+}
+
 function runInstall(options: { git: boolean; pnpmExit: number; ci?: string }): {
   status: number | null
   stderr: string
 } {
   const folder = mkdtempSync(join(tmpdir(), 'hooks-'))
-  if (options.git) execFileSync('git', ['init', '--quiet'], { cwd: folder })
+  if (options.git) initRepository(folder)
   const bin = join(folder, 'bin')
   mkdirSync(bin)
   writeFileSync(join(bin, 'pnpm'), `#!/bin/sh\nexit ${String(options.pnpmExit)}\n`)
