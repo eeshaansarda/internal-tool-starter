@@ -10,9 +10,12 @@ function decoded(value: string): string | null {
   }
 }
 
-export function safeReturnPath(candidate: string | null | undefined): string {
-  if (!candidate?.startsWith('/') || UNSAFE.test(candidate)) return FALLBACK
-  const url = new URL(candidate, ORIGIN)
+export function safeReturnPath(candidate: unknown): string {
+  if (typeof candidate !== 'string' || !candidate.startsWith('/') || UNSAFE.test(candidate)) {
+    return FALLBACK
+  }
+  const url = URL.parse(candidate, ORIGIN)
+  if (!url) return FALLBACK
   const path = decoded(url.pathname)
   if (url.origin !== ORIGIN || path === null || UNSAFE.test(path) || path.startsWith('//')) {
     return FALLBACK

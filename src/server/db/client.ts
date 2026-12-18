@@ -4,6 +4,7 @@ import { PGlite } from '@electric-sql/pglite'
 import { Pool } from 'pg'
 import { readEnv } from '@/server/env'
 import { applySchema } from './schema'
+import { seedExampleRequests } from './seed'
 import type { Db } from './types'
 
 const globalForDb = globalThis as unknown as { starterDb?: Promise<Db> | undefined }
@@ -35,7 +36,9 @@ async function connect(): Promise<Db> {
         (await pool.query<Row>(sql, [...params])).rows
     }
   }
-  await applySchema(db, env.NODE_ENV !== 'production' || env.SEED_EXAMPLE_DATA === 'true')
+  await applySchema(db)
+  if (env.NODE_ENV !== 'production' || env.SEED_EXAMPLE_DATA === 'true')
+    await seedExampleRequests(db)
   return db
 }
 

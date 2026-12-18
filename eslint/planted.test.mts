@@ -35,13 +35,13 @@ const CLEAN = `export function Heading({ text }: { text: string }): React.JSX.El
 
 describe('planted mistakes are rejected by the real config', () => {
   it('accepts a clean component', async () => {
-    expect(await problems(mainLinter, 'src/features/requests/ui/heading.tsx', CLEAN)).toEqual([])
+    expect(await problems(mainLinter, 'src/features/users/ui/heading.tsx', CLEAN)).toEqual([])
   })
 
   it('rejects a Tailwind palette colour and names the fix', async () => {
     const found = await problems(
       mainLinter,
-      'src/features/requests/ui/heading.tsx',
+      'src/features/users/ui/heading.tsx',
       CLEAN.replace('text-foreground', 'text-blue-600')
     )
     expect(found.map((problem) => problem.ruleId)).toContain(
@@ -53,7 +53,7 @@ describe('planted mistakes are rejected by the real config', () => {
   it('rejects a hard-coded colour in a style attribute', async () => {
     const found = await problems(
       mainLinter,
-      'src/features/requests/ui/heading.tsx',
+      'src/features/users/ui/heading.tsx',
       CLEAN.replace(
         'className="text-xl font-semibold text-foreground"',
         'style={{ color: "#ff0000" }}'
@@ -65,7 +65,7 @@ describe('planted mistakes are rejected by the real config', () => {
   it('rejects a hard-coded colour in a chart fill attribute', async () => {
     const found = await problems(
       mainLinter,
-      'src/features/requests/ui/heading.tsx',
+      'src/features/users/ui/heading.tsx',
       CLEAN.replace(
         '<h1 className="text-xl font-semibold text-foreground">{text}</h1>',
         '<rect fill="#8884d8" />'
@@ -77,10 +77,34 @@ describe('planted mistakes are rejected by the real config', () => {
   it('rejects a hard-coded colour in a chart palette constant', async () => {
     const found = await problems(
       mainLinter,
-      'src/features/requests/ui/heading.tsx',
+      'src/features/users/ui/heading.tsx',
       `const COLORS = ['#0088FE', '#00C49F']\n${CLEAN}`
     )
     expect(found.map((problem) => problem.ruleId)).toContain('no-restricted-syntax')
+  })
+
+  it('rejects a colour function written with spaces', async () => {
+    const found = await problems(
+      mainLinter,
+      'src/features/users/ui/heading.tsx',
+      CLEAN.replace(
+        '<h1 className="text-xl font-semibold text-foreground">{text}</h1>',
+        '<rect fill="rgb(136, 132, 216)" />'
+      )
+    )
+    expect(found.map((problem) => problem.ruleId)).toContain('no-restricted-syntax')
+  })
+
+  it('allows a fragment link that only looks like a short hex colour', async () => {
+    const found = await problems(
+      mainLinter,
+      'src/features/users/ui/heading.tsx',
+      CLEAN.replace(
+        '<h1 className="text-xl font-semibold text-foreground">{text}</h1>',
+        '<a href="#accounts">{text}</a>'
+      )
+    )
+    expect(found.map((problem) => problem.ruleId)).not.toContain('no-restricted-syntax')
   })
 
   it('rejects reading process.env outside src/server/env.ts', async () => {
@@ -125,7 +149,7 @@ describe('planted mistakes are rejected by the real config', () => {
   it('rejects useEffect outside src/platform and names the fix', async () => {
     const found = await problems(
       mainLinter,
-      'src/features/requests/ui/heading.tsx',
+      'src/features/users/ui/heading.tsx',
       "import { useEffect } from 'react'\nexport function Heading(): React.JSX.Element {\n  useEffect(() => {}, [])\n  return <h1 />\n}\n"
     )
     expect(found.map((problem) => problem.ruleId)).toContain('starter/platform-only')
@@ -137,8 +161,8 @@ describe('planted mistakes are rejected by the real config', () => {
   it('rejects an import from another feature and names the fix', async () => {
     const found = await problems(
       mainLinter,
-      'src/features/requests/ui/heading.tsx',
-      "import { RolesForm } from '@/features/users/ui/roles-form'\nexport const Heading = RolesForm\n"
+      'src/features/users/ui/heading.tsx',
+      "import { InvoiceForm } from '@/features/billing/ui/invoice-form'\nexport const Heading = InvoiceForm\n"
     )
     expect(found.map((problem) => problem.ruleId)).toContain('starter/no-cross-feature-imports')
   })
@@ -146,7 +170,7 @@ describe('planted mistakes are rejected by the real config', () => {
   it('rejects browser code importing server code', async () => {
     const found = await problems(
       mainLinter,
-      'src/features/requests/ui/heading.tsx',
+      'src/features/users/ui/heading.tsx',
       "import { getDb } from '@/server/db/client'\nexport const Heading = getDb\n"
     )
     expect(found.map((problem) => problem.ruleId)).toContain('import-x/no-restricted-paths')

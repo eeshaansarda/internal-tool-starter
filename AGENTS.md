@@ -8,7 +8,14 @@ A Next.js + React app for an internal company tool, built by people who may not 
 2. Read `docs/data.md` (where the data comes from, sample rows, who may see what). Ask the person for anything missing and write the answers there.
 3. Pick the matching recipe below before writing code.
 
-The request tracker is a worked example. Copy its shape, then delete it once the first real feature exists: its folder `src/features/requests`, its entry in `src/features/registry.ts`, the pages in `src/app/(app)/requests`, `src/app/api/requests`, the `request` table and `SEED_REQUESTS` in `src/server/db/schema.ts` (leave `app_user`), the `/requests` permissions in `src/lib/permissions.ts` if no longer needed, and the tests in `tests/e2e/requests.spec.ts`. The home page sends people to the first feature they may open.
+The request tracker is a worked example. Copy its shape, then delete it once the first real feature exists:
+
+1. Delete `src/features/requests`, `src/app/(app)/requests`, `src/app/api/requests`, and the `requests` line in `src/features/registry.ts`.
+2. Delete `src/server/db/seed.ts` and its import and `if` block in `src/server/db/client.ts`, remove `SEED_EXAMPLE_DATA` from `src/server/env.ts` and `.env.example`, and delete the `request` statement in `src/server/db/schema.ts` (keep `app_user`). This is safe before the first deployment; after it, append a `DROP TABLE IF EXISTS request` statement instead.
+3. In `src/lib/permissions.ts` drop the `requests:*` permissions when no feature uses them.
+4. Delete the example's own test `tests/e2e/requests.spec.ts`, and remove the `/requests` entries from the screens list in `tests/e2e/accessibility.spec.ts`. Replace them with tests for your first real feature. These are the only tests you may delete; the sign-in tests do not depend on the example.
+
+The home page sends people to the first feature they may open.
 
 ## Recipes
 
@@ -50,7 +57,7 @@ Each recipe is a short checklist in `.agents/skills/<name>/SKILL.md`.
 - Never write a key into code. Add each new setting to `src/server/env.ts` and `.env.example`.
 - Change the database only by appending to `MIGRATIONS` in `src/server/db/schema.ts` (`CREATE TABLE IF NOT EXISTS`, `ALTER TABLE ... ADD COLUMN IF NOT EXISTS`); never edit a statement already there.
 - Do not add a package without telling the person why.
-- Never weaken a check, skip hooks, or delete a test to get green. Never commit `.env*` files or real data.
+- Never weaken a check, skip hooks, or delete a test to get green (except the example's own tests, see above). Never commit `.env*` files or real data.
 - Build nothing outside the scope written in `PRODUCT.md` without asking the person.
 
 <!-- BEGIN:nextjs-agent-rules -->

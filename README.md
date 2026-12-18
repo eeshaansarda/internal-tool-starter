@@ -53,4 +53,4 @@ Strict types, accessibility lint, no code comments, no hard-coded colours, effec
 
 ## Licence
 
-MIT, see `LICENSE`. The bundled Impeccable skill in `.agents/skills/impeccable` keeps its own Apache-2.0 licence, included in its folder.
+MIT, see `LICENSE`. The bundled Impeccable skill in `.agents/skills/impeccable` keeps its own Apache-2.0 licence, included in its folder, together with the MIT notice for the screenshot library it bundles.

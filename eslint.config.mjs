@@ -85,7 +85,7 @@ const COLOUR_MESSAGE =
 
 const STYLE_SYNTAX = [
   {
-    selector: String.raw`Literal[value=/^\s*(#[0-9a-fA-F]{3,8}|(rgb|hsl|oklch|lab|lch|color)a?\()[^ ]*\s*$/]`,
+    selector: String.raw`Literal[value=/^\s*(#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})|(rgb|hsl|hwb|oklch|oklab|lab|lch|color)a?\(.*\))\s*$/]`,
     message: COLOUR_MESSAGE
   }
 ]

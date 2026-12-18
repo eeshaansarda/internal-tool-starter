@@ -11,6 +11,7 @@ describe('safeReturnPath keeps people on this site after sign-in', () => {
     '/%2F/evil.com',
     'https://evil.com',
     '/%0a/evil.com',
+    '//[',
     '/login',
     '/api/requests'
   ])('refuses %s', (candidate) => {
@@ -23,6 +24,11 @@ describe('safeReturnPath keeps people on this site after sign-in', () => {
       expect(safeReturnPath(candidate)).toBe(candidate)
     }
   )
+
+  it('falls back for a value that is not a single string', () => {
+    expect(safeReturnPath(['/a', '/b'])).toBe('/')
+    expect(safeReturnPath(42)).toBe('/')
+  })
 
   it('falls back when nothing was asked for', () => {
     expect(safeReturnPath(undefined)).toBe('/')
