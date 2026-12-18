@@ -1,15 +1,7 @@
 'use client'
 
-import {
-  createColumnHelper,
-  flexRender,
-  getCoreRowModel,
-  getSortedRowModel,
-  useReactTable,
-  type SortingState
-} from '@tanstack/react-table'
+import { createColumnHelper, flexRender } from '@tanstack/react-table'
 import Link from 'next/link'
-import { useState } from 'react'
 import {
   Table,
   TableBody,
@@ -18,6 +10,7 @@ import {
   TableHeaderCell,
   TableRow
 } from '@/components/ui/table'
+import { useSortableTable } from '@/platform/use-sortable-table'
 import { PRIORITY_LABELS, type TrackerRequest } from '../schema'
 import { StatusBadge } from './status-badge'
 
@@ -48,16 +41,7 @@ const columns = [
 ]
 
 export function RequestsTable({ rows }: { rows: TrackerRequest[] }): React.JSX.Element {
-  const [sorting, setSorting] = useState<SortingState>([])
-  // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Table is the data table library shadcn documents
-  const table = useReactTable({
-    data: rows,
-    columns,
-    state: { sorting },
-    onSortingChange: setSorting,
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel()
-  })
+  const table = useSortableTable(rows, columns)
 
   if (rows.length === 0) {
     return <p className="py-6 text-sm text-muted-foreground">No requests match these filters.</p>

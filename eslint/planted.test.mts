@@ -175,4 +175,23 @@ describe('planted mistakes are rejected by the real config', () => {
     )
     expect(found.map((problem) => problem.ruleId)).toContain('import-x/no-restricted-paths')
   })
+
+  it('rejects useReactTable outside src/platform and names the wrapper', async () => {
+    const found = await problems(
+      mainLinter,
+      'src/features/users/ui/people-table.tsx',
+      "import { useReactTable } from '@tanstack/react-table'\nexport const usePeople = useReactTable\n"
+    )
+    const ban = found.find((problem) => problem.ruleId === 'no-restricted-imports')
+    expect(ban?.message).toContain('useSortableTable')
+  })
+
+  it('lets src/platform wrap useReactTable', async () => {
+    const found = await problems(
+      mainLinter,
+      'src/platform/use-other-table.ts',
+      "import { useReactTable } from '@tanstack/react-table'\nexport const useOther = useReactTable\n"
+    )
+    expect(found.map((problem) => problem.ruleId)).not.toContain('no-restricted-imports')
+  })
 })

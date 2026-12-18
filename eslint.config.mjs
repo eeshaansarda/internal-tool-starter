@@ -48,6 +48,13 @@ const ICON_AND_UI_LIBRARY_BAN = [
   }
 ]
 
+const TABLE_HOOK_BAN = {
+  name: '@tanstack/react-table',
+  importNames: ['useReactTable'],
+  message:
+    'Call useSortableTable(rows, columns) from src/platform/use-sortable-table.ts instead of useReactTable directly (see src/features/requests/ui/requests-table.tsx).'
+}
+
 const BROWSER_ONLY_BAN = [
   ...ICON_AND_UI_LIBRARY_BAN,
   {
@@ -141,7 +148,10 @@ export default defineConfig(
       'no-lonely-if': 'error',
       'no-nested-ternary': 'error',
       'no-param-reassign': 'error',
-      'no-restricted-imports': ['error', { patterns: ICON_AND_UI_LIBRARY_BAN }],
+      'no-restricted-imports': [
+        'error',
+        { paths: [TABLE_HOOK_BAN], patterns: ICON_AND_UI_LIBRARY_BAN }
+      ],
       'no-unneeded-ternary': 'error',
       'no-useless-concat': 'error',
       'no-useless-rename': 'error',
@@ -319,8 +329,19 @@ export default defineConfig(
     ignores: TEST_FILES,
     rules: {
       'import-x/no-nodejs-modules': 'error',
+      'no-restricted-imports': ['error', { paths: [TABLE_HOOK_BAN], patterns: BROWSER_ONLY_BAN }]
+    }
+  },
+  {
+    files: ['src/platform/**'],
+    ignores: TEST_FILES,
+    rules: {
       'no-restricted-imports': ['error', { patterns: BROWSER_ONLY_BAN }]
     }
+  },
+  {
+    files: ['src/platform/use-sortable-table.ts'],
+    rules: { 'react-hooks/incompatible-library': 'off' }
   },
   {
     files: ['src/**/*.tsx'],
