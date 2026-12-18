@@ -1,0 +1,18 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import './theme.css';
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    font-size: var(--text-base-value, 13px);
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading-value, inherit);
+  }
+}

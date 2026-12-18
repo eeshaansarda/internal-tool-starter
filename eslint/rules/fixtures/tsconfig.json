@@ -1,0 +1,12 @@
+{
+  "extends": "../../../tsconfig.json",
+  "include": ["file.tsx"],
+  "exclude": [],
+  "compilerOptions": {
+    "lib": ["ES2024", "DOM"],
+    "jsx": "react-jsx",
+    "types": [],
+    "plugins": [],
+    "incremental": false
+  }
+}

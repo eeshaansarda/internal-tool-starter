@@ -1,0 +1,11 @@
+.next
+node_modules
+pnpm-lock.yaml
+src/styles/theme.css
+playwright-report
+test-results
+coverage
+.data
+.agents/skills/impeccable
+.impeccable
+public

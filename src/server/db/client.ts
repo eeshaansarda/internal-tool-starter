@@ -1,0 +1,42 @@
+import 'server-only'
+import { mkdirSync } from 'node:fs'
+import { PGlite } from '@electric-sql/pglite'
+import { Pool } from 'pg'
+import { readEnv } from '@/server/env'
+import { applySchema } from './schema'
+import type { Db } from './types'
+
+const globalForDb = globalThis as unknown as { starterDb?: Promise<Db> }
+
+async function connect(): Promise<Db> {
+  const env = readEnv()
+  const url = env.DATABASE_URL
+  let db: Db
+  if (url === '' || url === 'memory://') {
+    if (env.NODE_ENV === 'production' && url === '') {
+      throw new Error(
+        'DATABASE_URL is not set. Set it to your Postgres connection string in the hosting settings.'
+      )
+    }
+    if (url === '') mkdirSync('./.data', { recursive: true })
+    const pglite = new PGlite(url === '' ? './.data/pglite' : undefined)
+    await pglite.waitReady
+    db = {
+      query: async <Row extends object>(sql: string, params: readonly unknown[] = []) =>
+        (await pglite.query<Row>(sql, [...params])).rows
+    }
+  } else {
+    const pool = new Pool({ connectionString: url })
+    db = {
+      query: async <Row extends object>(sql: string, params: readonly unknown[] = []) =>
+        (await pool.query<Row>(sql, [...params])).rows
+    }
+  }
+  await applySchema(db, env.NODE_ENV !== 'production' || env.SEED_EXAMPLE_DATA === 'true')
+  return db
+}
+
+export async function getDb(): Promise<Db> {
+  globalForDb.starterDb ??= connect()
+  return globalForDb.starterDb
+}
