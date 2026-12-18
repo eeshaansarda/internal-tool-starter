@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { actAs } from '../support/identity'
+import { saveRoles } from '../support/roles'
 
 test.describe('request tracker example', () => {
   test('lists, filters and sorts requests', async ({ page }) => {
@@ -55,13 +56,8 @@ test.describe('request tracker example', () => {
     await person.getByRole('button', { name: 'Sign in with your work account' }).click()
     await expect(person.getByRole('heading', { name: 'You do not have access' })).toBeVisible()
 
-    const grant = async (role: 'viewer' | 'editor'): Promise<void> => {
-      await page.goto('/admin/users')
-      const row = page.getByRole('row', { name: /vera@acme.test/ })
-      await row.getByLabel(role).check()
-      await row.getByRole('button', { name: 'Save' }).click()
-      await expect(row.getByLabel(role)).toBeChecked()
-    }
+    const grant = (role: 'viewer' | 'editor'): Promise<void> =>
+      saveRoles(page, 'vera@acme.test', { check: [role] })
     const create = { title: 'Spare keyboard', description: '', priority: 'low' }
 
     await grant('viewer')

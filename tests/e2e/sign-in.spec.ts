@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { actAs } from '../support/identity'
+import { saveRoles } from '../support/roles'
 
 test.describe('sign-in journeys', () => {
   test('a signed-out visitor is sent to sign in and comes back to the page they asked for', async ({
@@ -59,17 +60,10 @@ test.describe('sign-in journeys', () => {
     await newcomer.getByRole('button', { name: 'Sign in with your work account' }).click()
     await expect(newcomer.getByRole('heading', { name: 'You do not have access' })).toBeVisible()
 
-    await page.goto('/admin/users')
-    const row = page.getByRole('row', { name: /rowan@acme.test/ })
-    await row.getByLabel('viewer').check()
-    await row.getByRole('button', { name: 'Save' }).click()
-    await expect(row.getByLabel('viewer')).toBeChecked()
+    await saveRoles(page, 'rowan@acme.test', { check: ['viewer'] })
     expect((await newcomer.request.get('/admin/users')).status()).toBe(403)
 
-    await row.getByLabel('viewer').uncheck()
-    await row.getByLabel('admin').check()
-    await row.getByRole('button', { name: 'Save' }).click()
-    await expect(row.getByLabel('admin')).toBeChecked()
+    await saveRoles(page, 'rowan@acme.test', { check: ['admin'], uncheck: ['viewer'] })
 
     await newcomer.goto('/admin/users')
     await expect(newcomer.getByRole('heading', { name: 'People and roles' })).toBeVisible()
