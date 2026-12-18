@@ -32,7 +32,7 @@ export const platformOnly = createRule({
     defaultOptions: [],
     messages: {
       effect:
-        '{{name}} is only allowed in src/platform/. Fetch data in a server component or call a server action (see src/features/requests/ui/status-select.tsx), derive values during render, or add a small named hook to src/platform/ and use it here (see src/platform/use-debounced-callback.ts).',
+        '{{name}} is only allowed in src/platform/. Fetch data in a server component or call a server action (see src/features/users/ui/roles-form.tsx), derive values during render, or add a small named hook to src/platform/ and use it here (see src/platform/use-debounced-callback.ts).',
       timer:
         '{{name}} is only allowed in src/platform/. Use useDebouncedCallback for delayed work or useInterval for repeated work from src/platform/, or add a named hook there. To give a network call a time limit, use AbortSignal.timeout(milliseconds) (see the connect-data recipe).'
     }

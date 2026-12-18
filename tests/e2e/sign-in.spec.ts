@@ -61,6 +61,12 @@ test.describe('sign-in journeys', () => {
 
     await page.goto('/admin/users')
     const row = page.getByRole('row', { name: /rowan@acme.test/ })
+    await row.getByLabel('viewer').check()
+    await row.getByRole('button', { name: 'Save' }).click()
+    await expect(row.getByLabel('viewer')).toBeChecked()
+    expect((await newcomer.request.get('/admin/users')).status()).toBe(403)
+
+    await row.getByLabel('viewer').uncheck()
     await row.getByLabel('admin').check()
     await row.getByRole('button', { name: 'Save' }).click()
     await expect(row.getByLabel('admin')).toBeChecked()

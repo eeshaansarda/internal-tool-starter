@@ -29,17 +29,17 @@ const ICON_AND_UI_LIBRARY_BAN = [
       '@tabler/icons-react'
     ],
     message:
-      'Use lucide-react icons, the only icon library here (see src/features/requests/feature.ts).'
+      'Use lucide-react icons, the only icon library here (see src/features/users/feature.ts).'
   },
   {
     group: ['@mui/*', 'antd', '@chakra-ui/*', 'react-bootstrap', '@mantine/*', '@headlessui/*'],
     message:
-      'Build the screen from src/components/ui/ and Tailwind classes; do not add a second UI library (see src/features/requests/ui/request-form.tsx).'
+      'Build the screen from src/components/ui/ and Tailwind classes; do not add a second UI library (see src/features/users/ui/roles-form.tsx).'
   },
   {
     group: ['formik', 'react-final-form', '@tanstack/react-form'],
     message:
-      'Use react-hook-form with a zod schema, the only form approach here (see src/features/requests/ui/request-form.tsx).'
+      'Use react-hook-form with a zod schema, the only form approach here (see the add-form recipe in .agents/skills/add-form).'
   },
   {
     group: ['axios', 'swr', 'ky', 'got', 'node-fetch'],
@@ -60,12 +60,12 @@ const BROWSER_ONLY_BAN = [
       'better-auth/plugins'
     ],
     message:
-      'This package holds keys or reaches the database, so it may only load in src/server/ or src/app/. Call a server action from src/features/<name>/actions.ts instead (see src/features/requests/actions.ts).'
+      'This package holds keys or reaches the database, so it may only load in src/server/ or src/app/. Call a server action from src/features/<name>/actions.ts instead (see src/features/users/actions.ts).'
   }
 ]
 
 const SERVER_BROWSER_MESSAGE =
-  'Server code and browser code stay apart: browser files (src/components, src/platform, src/features/*/ui) never import src/server, and src/server never imports them. Share pure code through src/lib/ (see src/lib/permissions.ts) or call a server action (see src/features/requests/actions.ts).'
+  'Server code and browser code stay apart: browser files (src/components, src/platform, src/features/*/ui) never import src/server, and src/server never imports them. Share pure code through src/lib/ (see src/lib/permissions.ts) or call a server action (see src/features/users/actions.ts).'
 
 const BROWSER_FOLDERS = [
   './src/components/**',
@@ -339,7 +339,7 @@ export default defineConfig(
         {
           name: 'fetch',
           message:
-            'No fetch in components. Read data in a server component through src/features/<name>/server/queries.ts, or call a server action (see src/features/requests/actions.ts). Calls to outside web services go through src/server/http.ts (see the connect-data recipe).'
+            'No fetch in components. Read data in a server component through src/features/<name>/server/queries.ts, or call a server action (see src/features/users/actions.ts). Calls to outside web services go through src/server/http.ts (see the connect-data recipe).'
         }
       ]
     }

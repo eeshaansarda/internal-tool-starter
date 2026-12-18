@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { actAs } from '../support/identity'
 
 test.describe('request tracker example', () => {
   test('lists, filters and sorts requests', async ({ page }) => {
@@ -41,5 +42,39 @@ test.describe('request tracker example', () => {
     await page.getByLabel('Change status').selectOption('done')
     await page.reload()
     await expect(page.getByLabel('Change status')).toHaveValue('done')
+  })
+
+  test('a viewer can read but not write, an editor can create, and bad input is refused', async ({
+    browser,
+    page
+  }) => {
+    const context = await browser.newContext({ storageState: { cookies: [], origins: [] } })
+    const person = await context.newPage()
+    await actAs('vera@acme.test')
+    await person.goto('/')
+    await person.getByRole('button', { name: 'Sign in with your work account' }).click()
+    await expect(person.getByRole('heading', { name: 'You do not have access' })).toBeVisible()
+
+    const grant = async (role: 'viewer' | 'editor'): Promise<void> => {
+      await page.goto('/admin/users')
+      const row = page.getByRole('row', { name: /vera@acme.test/ })
+      await row.getByLabel(role).check()
+      await row.getByRole('button', { name: 'Save' }).click()
+      await expect(row.getByLabel(role)).toBeChecked()
+    }
+    const create = { title: 'Spare keyboard', description: '', priority: 'low' }
+
+    await grant('viewer')
+    expect((await person.request.get('/api/requests')).status()).toBe(200)
+    expect((await person.request.post('/api/requests', { data: create })).status()).toBe(403)
+    await person.goto('/requests')
+    await expect(person.getByRole('link', { name: 'New request' })).toBeHidden()
+
+    await grant('editor')
+    expect((await person.request.post('/api/requests', { data: create })).status()).toBe(201)
+    expect((await person.request.post('/api/requests', { data: { title: 'x' } })).status()).toBe(
+      422
+    )
+    await context.close()
   })
 })

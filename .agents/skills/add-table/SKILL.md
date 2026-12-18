@@ -12,4 +12,4 @@ description: Show rows in a sortable, filterable table.
 5. Handle the empty state with a plain sentence.
 6. Run `pnpm check`.
 
-Example to copy: `src/features/requests/ui/requests-table.tsx`.
+Example to copy (until the request tracker is removed; afterwards copy your first real feature): `src/features/requests/ui/requests-table.tsx`.

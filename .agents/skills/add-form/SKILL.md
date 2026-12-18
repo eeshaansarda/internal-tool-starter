@@ -12,4 +12,4 @@ description: Add a validated form that saves through a server action.
 5. Show field errors beside the field and a failure message for the action.
 6. Run `pnpm check`.
 
-Example to copy: `src/features/requests/ui/request-form.tsx` and `actions.ts`.
+Example to copy (until the request tracker is removed; afterwards copy your first real feature): `src/features/requests/ui/request-form.tsx` and `actions.ts`.
