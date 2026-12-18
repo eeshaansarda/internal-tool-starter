@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 
 export const EXAMPLE_FEATURE_DIR = 'src/features/requests'
@@ -39,7 +39,9 @@ function files(root: string, folder = root): string[] {
   for (const name of readdirSync(folder)) {
     if (SKIPPED_FOLDERS.has(name)) continue
     const path = join(folder, name)
-    if (statSync(path).isDirectory()) found.push(...files(root, path))
+    const kind = lstatSync(path)
+    if (kind.isSymbolicLink()) continue
+    if (kind.isDirectory()) found.push(...files(root, path))
     else if (SCANNED.test(name) || name === '.env.example') found.push(path)
   }
   return found

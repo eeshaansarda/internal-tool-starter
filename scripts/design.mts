@@ -62,7 +62,7 @@ function fail(message: string): never {
   throw new DesignError(message)
 }
 
-function lint(file: string): void {
+function lint(file: string, label: string): void {
   const report = lintReport.parse(JSON.parse(designCli('lint', file)))
   const problems = report.findings.filter(
     (finding) =>
@@ -72,7 +72,7 @@ function lint(file: string): void {
   if (problems.length > 0) {
     fail(
       [
-        `DESIGN.md has ${String(problems.length)} problem(s). Edit DESIGN.md (or ask the design interview to) and run pnpm design again:`,
+        `${label} has ${String(problems.length)} problem(s). Edit ${label} and run pnpm design again:`,
         ...problems.map((problem) => `  - ${problem.rule}: ${problem.message}`)
       ].join('\n')
     )
@@ -88,12 +88,12 @@ function variables(css: string): Map<string, string> {
   return found
 }
 
-function themeFrom(tokens: Map<string, string>): string {
+function themeFrom(tokens: Map<string, string>, label: string): string {
   const color = (name: string): string | undefined => tokens.get(`color-${name}`)
   const missing = REQUIRED_COLORS.filter((name) => !color(name))
   if (missing.length > 0) {
     fail(
-      `DESIGN.md is missing these colours: ${missing.join(', ')}. Add each under colors: in DESIGN.md (see design/presets/neutral.md for the full list) and run pnpm design again.`
+      `${label} is missing these colours: ${missing.join(', ')}. Add each under colors: in ${label} (see design/presets/neutral.md for the full list) and run pnpm design again.`
     )
   }
   const names = [...REQUIRED_COLORS, ...OPTIONAL_COLORS.filter((name) => color(name))]
@@ -145,6 +145,17 @@ function themeFrom(tokens: Map<string, string>): string {
   ].join('\n')
 }
 
+function themeFor(file: string, label: string): string {
+  lint(file, label)
+  return themeFrom(variables(designCli('export', '--format', 'css-tailwind', file)), label)
+}
+
+function checkPresets(): void {
+  for (const entry of readdirSync(PRESET_DIR).filter((name) => name.endsWith('.md'))) {
+    themeFor(join(PRESET_DIR, entry), `design/presets/${entry}`)
+  }
+}
+
 function main(): void {
   const args = process.argv.slice(2)
   const presetFlag = args.indexOf('--preset')
@@ -159,10 +170,10 @@ function main(): void {
     }
     copyFileSync(file, DESIGN_FILE)
   }
-  lint(DESIGN_FILE)
-  const css = themeFrom(variables(designCli('export', '--format', 'css-tailwind', DESIGN_FILE)))
+  const css = themeFor(DESIGN_FILE, 'DESIGN.md')
   const output = `/* ${HEADER} */\n${css}`
   if (args.includes('--check')) {
+    checkPresets()
     if (!existsSync(THEME_FILE) || readFileSync(THEME_FILE, 'utf8') !== output) {
       fail(
         'src/styles/theme.css is out of date with DESIGN.md. Run pnpm design and commit the result.'

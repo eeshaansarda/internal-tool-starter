@@ -1,14 +1,15 @@
 import { spawnSync } from 'node:child_process'
-import { existsSync } from 'node:fs'
-import { join } from 'node:path'
 
-const root = process.cwd()
+const inRepository = spawnSync('git', ['rev-parse', '--is-inside-work-tree'], {
+  stdio: 'ignore'
+})
 
-if (process.env.CI || !existsSync(join(root, '.git'))) {
-  console.error('Skipping git hooks: this is not a git checkout, or it is a build server.')
+if (process.env.CI || inRepository.status !== 0) {
+  console.error(
+    'Skipping git hooks: this folder is not a git repository yet (or this is a build server). After you run git init, run pnpm install again to add them.'
+  )
 } else {
   const result = spawnSync('pnpm', ['exec', 'lefthook', 'install'], {
-    cwd: root,
     stdio: 'inherit',
     shell: process.platform === 'win32'
   })

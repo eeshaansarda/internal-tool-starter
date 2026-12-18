@@ -1,15 +1,6 @@
-import { execFileSync } from 'node:child_process'
-import {
-  cpSync,
-  lstatSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync
-} from 'node:fs'
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { basename, join } from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
 import { exampleRemoved, findLeftovers } from '../../scripts/example-leftovers.mts'
 import { removeExample } from '../../scripts/remove-example.mts'
@@ -17,19 +8,16 @@ import { removeExample } from '../../scripts/remove-example.mts'
 const REPO = join(import.meta.dirname, '..', '..')
 const scratch: string[] = []
 
+const NOT_COPIED = new Set(['node_modules', '.git', '.next', '.data', 'test-results', 'impeccable'])
+
 function copyOfStarter(): string {
   const folder = mkdtempSync(join(tmpdir(), 'starter-'))
   scratch.push(folder)
-  const listed = execFileSync('git', ['ls-files', '-co', '--exclude-standard', '-z'], {
-    cwd: REPO,
-    encoding: 'utf8'
+  cpSync(REPO, folder, {
+    recursive: true,
+    verbatimSymlinks: true,
+    filter: (source) => !NOT_COPIED.has(basename(source))
   })
-  for (const file of listed.split('\0')) {
-    if (file === '' || file.startsWith('.agents/skills/impeccable/')) continue
-    if (!lstatSync(join(REPO, file), { throwIfNoEntry: false })?.isFile()) continue
-    mkdirSync(dirname(join(folder, file)), { recursive: true })
-    cpSync(join(REPO, file), join(folder, file))
-  }
   return folder
 }
 

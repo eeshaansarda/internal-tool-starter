@@ -1,4 +1,4 @@
-import { spawnSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { chmodSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { delimiter, join } from 'node:path'
@@ -11,7 +11,7 @@ function runInstall(options: { git: boolean; pnpmExit: number; ci?: string }): {
   stderr: string
 } {
   const folder = mkdtempSync(join(tmpdir(), 'hooks-'))
-  if (options.git) mkdirSync(join(folder, '.git'))
+  if (options.git) execFileSync('git', ['init', '--quiet'], { cwd: folder })
   const bin = join(folder, 'bin')
   mkdirSync(bin)
   writeFileSync(join(bin, 'pnpm'), `#!/bin/sh\nexit ${String(options.pnpmExit)}\n`)
