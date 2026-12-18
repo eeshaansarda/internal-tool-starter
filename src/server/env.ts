@@ -22,6 +22,7 @@ const schema = z.object({
   OIDC_CLIENT_SECRET: z.string().default(''),
   ALLOWED_EMAIL_DOMAINS: commaList,
   INITIAL_ADMIN_EMAILS: commaList,
+  DEFAULT_VIEWER_ACCESS: z.enum(['true', 'false']).default('false'),
   DISABLE_AUTH_RATE_LIMIT: z.enum(['true', 'false']).default('false'),
   DEV_USER_EMAIL: z.string().default('dev@example.com'),
   DEV_USER_ROLES: commaList.default(() => ['admin'])

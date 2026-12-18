@@ -5,6 +5,7 @@ import { readEnv } from '@/server/env'
 import { emailDomainAllowed, getAuth, isVerified } from './auth'
 import { ForbiddenError, UnauthorizedError } from './errors'
 import { isRole, permissionsFor, type Permission, type Role } from '@/lib/permissions'
+import { initialRolesFor } from './initial-roles'
 import { recordSignIn } from './users'
 
 export interface CurrentUser {
@@ -34,8 +35,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
   if (!isVerified(emailVerified) || !emailDomainAllowed(email, env.ALLOWED_EMAIL_DOMAINS)) {
     return null
   }
-  const initial: Role[] = env.INITIAL_ADMIN_EMAILS.includes(email.toLowerCase()) ? ['admin'] : []
-  const stored = await recordSignIn(email.toLowerCase(), name, initial)
+  const stored = await recordSignIn(email.toLowerCase(), name, initialRolesFor(email, env))
   return toCurrentUser(stored.email, stored.name, stored.roles)
 }
 

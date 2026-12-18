@@ -38,6 +38,7 @@ In production, people sign in with your company's OpenID Connect provider (Googl
 - `BETTER_AUTH_URL` (the public address) and `BETTER_AUTH_SECRET` (a long random string).
 - `ALLOWED_EMAIL_DOMAINS`: comma-separated company domains. Only verified emails on these domains get in.
 - `INITIAL_ADMIN_EMAILS`: who becomes admin on first sign-in. Everyone else starts with no access until an admin grants a role (viewer, editor, admin) on the users page.
+- `DEFAULT_VIEWER_ACCESS`: optional, off by default. Set it to `true` to give everyone on an allowed domain the viewer role the first time they sign in, so they can look but not change anything. It never lowers an admin and does not change people who have already signed in.
 - `DATABASE_URL`: a Postgres address. Without it the app uses a local embedded database, which is for trying things out.
 
 The server decides access on every request. Signed-out calls get 401; signed-in people without the right role get 403.
