@@ -8,5 +8,5 @@
   ],
   "project": ["src/**/*.{ts,tsx}", "scripts/**", "eslint/**", "tests/**"],
   "ignore": ["src/platform/**", "eslint/rules/fixtures/**"],
-  "ignoreDependencies": ["tw-animate-css"]
+  "ignoreDependencies": ["tw-animate-css", "@google/design.md"]
 }

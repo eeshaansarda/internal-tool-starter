@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { z } from 'zod'
 
 const ROOT = join(import.meta.dirname, '..')
+const DESIGN_CLI = join(ROOT, 'node_modules', '@google', 'design.md', 'dist', 'index.js')
 const DESIGN_FILE = join(ROOT, 'DESIGN.md')
 const THEME_FILE = join(ROOT, 'src/styles/theme.css')
 const PRESET_DIR = join(ROOT, 'design/presets')
@@ -48,7 +49,7 @@ const lintReport = z.object({
 })
 
 function designCli(...args: string[]): string {
-  return execFileSync('pnpm', ['exec', 'design.md', ...args], {
+  return execFileSync(process.execPath, [DESIGN_CLI, ...args], {
     cwd: ROOT,
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe']

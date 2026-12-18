@@ -62,6 +62,37 @@ describe('planted mistakes are rejected by the real config', () => {
     expect(found.map((problem) => problem.ruleId)).toContain('no-restricted-syntax')
   })
 
+  it('rejects a hard-coded colour in a chart fill attribute', async () => {
+    const found = await problems(
+      mainLinter,
+      'src/features/requests/ui/heading.tsx',
+      CLEAN.replace(
+        '<h1 className="text-xl font-semibold text-foreground">{text}</h1>',
+        '<rect fill="#8884d8" />'
+      )
+    )
+    expect(found.map((problem) => problem.ruleId)).toContain('no-restricted-syntax')
+  })
+
+  it('rejects a hard-coded colour in a chart palette constant', async () => {
+    const found = await problems(
+      mainLinter,
+      'src/features/requests/ui/heading.tsx',
+      `const COLORS = ['#0088FE', '#00C49F']\n${CLEAN}`
+    )
+    expect(found.map((problem) => problem.ruleId)).toContain('no-restricted-syntax')
+  })
+
+  it('rejects reading process.env outside src/server/env.ts', async () => {
+    const found = await problems(
+      mainLinter,
+      'src/lib/example.ts',
+      'export const key = process.env.SECRET_KEY\n'
+    )
+    expect(found.map((problem) => problem.ruleId)).toContain('no-restricted-properties')
+    expect(found[0]?.message).toContain('readEnv()')
+  })
+
   it('rejects a rule switch-off with no reason', async () => {
     const found = await problems(
       directiveLinter,

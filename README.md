@@ -28,13 +28,13 @@ It works with any AI coding tool that reads `AGENTS.md` (Claude Code, Codex, Cur
 
 ## Scope
 
-`PRODUCT.md` records what the tool does, what it does not do and who may use it. Agents read it first and ask before building outside it.
+`PRODUCT.md` starts as an empty template; your AI tool fills it in through the Impeccable interview. It records what the tool does, what it does not do and who may use it. Agents read it first and ask before building outside it.
 
 ## Sign-in
 
 In production, people sign in with your company's OpenID Connect provider (Google, Microsoft Entra, Auth0 or similar) through Better Auth. Set these in your host's environment (see `.env.example`):
 
-- `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`: from your identity provider. Its redirect address is `<BETTER_AUTH_URL>/api/auth/callback/oidc`.
+- `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`: from your identity provider. Its redirect address is `<BETTER_AUTH_URL>/api/auth/callback/oidc`. For Microsoft Entra ID, add the optional `verified_primary_email` claim to the ID token in the app registration, because Entra does not send `email_verified`.
 - `BETTER_AUTH_URL` (the public address) and `BETTER_AUTH_SECRET` (a long random string).
 - `ALLOWED_EMAIL_DOMAINS`: comma-separated company domains. Only verified emails on these domains get in.
 - `INITIAL_ADMIN_EMAILS`: who becomes admin on first sign-in. Everyone else starts with no access until an admin grants a role (viewer, editor, admin) on the users page.
@@ -53,4 +53,4 @@ Strict types, accessibility lint, no code comments, no hard-coded colours, effec
 
 ## Licence
 
-MIT.
+MIT, see `LICENSE`. The bundled Impeccable skill in `.agents/skills/impeccable` keeps its own Apache-2.0 licence, included in its folder.

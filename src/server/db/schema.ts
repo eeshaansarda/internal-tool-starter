@@ -1,7 +1,7 @@
 import 'server-only'
 import type { Db } from './types'
 
-const TABLES = [
+const MIGRATIONS = [
   `CREATE TABLE IF NOT EXISTS app_user (
     email text PRIMARY KEY,
     name text NOT NULL,
@@ -120,7 +120,7 @@ const SEED_REQUESTS: readonly (readonly [string, string, string, string, string,
 ]
 
 export async function applySchema(db: Db, seed: boolean): Promise<void> {
-  for (const statement of TABLES) await db.query(statement)
+  for (const statement of MIGRATIONS) await db.query(statement)
   if (!seed) return
   const [count] = await db.query<{ total: string }>('SELECT count(*)::text AS total FROM request')
   if (count?.total !== '0') return

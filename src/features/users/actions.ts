@@ -8,9 +8,17 @@ import { setRoles } from '@/server/auth/users'
 
 const input = z.object({ email: z.email(), roles: z.array(z.enum(ROLES)) })
 
-export async function setRolesAction(value: unknown): Promise<void> {
+export type SaveResult = { ok: true } | { ok: false; message: string }
+
+export async function setRolesAction(value: unknown): Promise<SaveResult> {
   await requirePermission('users:manage')
   const parsed = input.parse(value)
-  await setRoles(parsed.email, parsed.roles)
+  if (!(await setRoles(parsed.email, parsed.roles))) {
+    return {
+      ok: false,
+      message: 'There must always be at least one admin, so the last admin cannot be removed.'
+    }
+  }
   revalidatePath('/admin/users')
+  return { ok: true }
 }

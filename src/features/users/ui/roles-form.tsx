@@ -9,6 +9,7 @@ import { setRolesAction } from '../actions'
 export function RolesForm({ email, roles }: { email: string; roles: Role[] }): React.JSX.Element {
   const router = useRouter()
   const [selected, setSelected] = useState<Role[]>(roles)
+  const [failure, setFailure] = useState<string | null>(null)
 
   function toggle(role: Role): void {
     setSelected((current) =>
@@ -21,9 +22,19 @@ export function RolesForm({ email, roles }: { email: string; roles: Role[] }): R
       className="flex items-center gap-3"
       onSubmit={(event) => {
         event.preventDefault()
-        void setRolesAction({ email, roles: selected }).then(() => {
-          router.refresh()
-        })
+        setFailure(null)
+        setRolesAction({ email, roles: selected })
+          .then((result) => {
+            if (result.ok) router.refresh()
+            else {
+              setFailure(result.message)
+              setSelected(roles)
+            }
+          })
+          .catch(() => {
+            setFailure('The roles could not be saved. Try again.')
+            setSelected(roles)
+          })
       }}
     >
       {ROLES.map((role) => (
@@ -41,6 +52,11 @@ export function RolesForm({ email, roles }: { email: string; roles: Role[] }): R
       <Button type="submit" variant="outline">
         Save
       </Button>
+      {failure ? (
+        <p className="text-sm text-destructive" role="alert">
+          {failure}
+        </p>
+      ) : null}
     </form>
   )
 }

@@ -146,6 +146,18 @@ describe('sign-in against a local OpenID Connect test provider', () => {
     ])
   })
 
+  it('refuses to remove the last admin but allows it once another admin exists', async () => {
+    const { setRoles, listUsers } = await import('@/server/auth/users')
+    const admins = async (): Promise<string[]> =>
+      (await listUsers()).filter((person) => person.roles.includes('admin')).map((p) => p.email)
+    expect(await admins()).toEqual(['boss@acme.test'])
+    expect(await setRoles('boss@acme.test', ['viewer'])).toBe(false)
+    expect(await admins()).toEqual(['boss@acme.test'])
+    expect(await setRoles('bea@acme.test', ['admin'])).toBe(true)
+    expect(await setRoles('boss@acme.test', [])).toBe(true)
+    expect(await admins()).toEqual(['bea@acme.test'])
+  })
+
   it('refuses an account outside the allowed domains and creates no session', async () => {
     use('mallory@evil.test')
     const { cookie, landed } = await signIn()
@@ -156,6 +168,20 @@ describe('sign-in against a local OpenID Connect test provider', () => {
 
   it('refuses an account whose email the provider has not verified', async () => {
     use('carl@acme.test', { emailVerified: false })
+    const { cookie, landed } = await signIn()
+    expect(landed).toContain('error=')
+    expect((await api('GET', cookie)).status).toBe(401)
+  })
+
+  it('accepts a Microsoft-style token that proves the email with verified_primary_email only', async () => {
+    use('erin@acme.test', { verifiedEmailClaimOnly: true })
+    const { cookie, landed } = await signIn()
+    expect(landed).not.toContain('error=')
+    expect((await api('GET', cookie)).status).toBe(403)
+  })
+
+  it('refuses a Microsoft-style token with no verified email claim at all', async () => {
+    use('fay@acme.test', { verifiedEmailClaimOnly: true, emailVerified: false })
     const { cookie, landed } = await signIn()
     expect(landed).toContain('error=')
     expect((await api('GET', cookie)).status).toBe(401)

@@ -6,7 +6,7 @@ import { readEnv } from '@/server/env'
 import { applySchema } from './schema'
 import type { Db } from './types'
 
-const globalForDb = globalThis as unknown as { starterDb?: Promise<Db> }
+const globalForDb = globalThis as unknown as { starterDb?: Promise<Db> | undefined }
 
 async function connect(): Promise<Db> {
   const env = readEnv()
@@ -27,6 +27,9 @@ async function connect(): Promise<Db> {
     }
   } else {
     const pool = new Pool({ connectionString: url })
+    pool.on('error', (error) => {
+      console.error('Database connection dropped; the next query will reconnect.', error.message)
+    })
     db = {
       query: async <Row extends object>(sql: string, params: readonly unknown[] = []) =>
         (await pool.query<Row>(sql, [...params])).rows
@@ -37,6 +40,9 @@ async function connect(): Promise<Db> {
 }
 
 export async function getDb(): Promise<Db> {
-  globalForDb.starterDb ??= connect()
+  globalForDb.starterDb ??= connect().catch((error: unknown) => {
+    globalForDb.starterDb = undefined
+    throw error
+  })
   return globalForDb.starterDb
 }

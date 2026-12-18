@@ -1,8 +1,12 @@
 pre-commit:
   jobs:
-    - name: format and lint staged files
+    - name: format staged files
       glob: '*.{ts,tsx,mts,mjs,css,md,json,yaml}'
       run: pnpm exec prettier --write {staged_files} && git add {staged_files}
+    - name: type check
+      run: pnpm typecheck
+    - name: lint
+      run: pnpm lint
 pre-push:
   jobs:
     - name: check

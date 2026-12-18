@@ -2,45 +2,34 @@
 
 <!-- impeccable:product-schema 1 -->
 
+Not filled in yet. Agents: run the Impeccable skill (`/impeccable init`) and interview the person in plain language, then replace each question below with their confirmed answer. Do not copy the example request tracker as the product.
+
 ## Platform
 
 web
 
-## Stack
-
-Next.js, React, Tailwind and Base UI, as set by this starter. Sign-in through the company's own identity provider.
-
 ## Users
 
-Colleagues at one company who track internal requests: people who raise them (editors) and people who read them (viewers). A few admins manage who may do what. (Inferred from the sample app; replace with the real audience.)
+Who will use this tool, in what situation, and what job are they doing?
 
 ## Product Purpose
 
-A request tracker that shows what is open, in progress and done, so nobody has to ask in chat. Success: everyone can see the status of a request without asking. (Inferred; replace with the real purpose.)
-
-## Capabilities and Constraints
-
-- Sign in with a verified company email; first sign-in has no access until an admin grants a role.
-- List, filter, create and change the status of requests.
-- Admins grant roles on the users page.
-- Data lives in the database named in `docs/data.md`.
+What does the tool let them do, and how will you know it works?
 
 ## Scope
 
-In: viewing, filtering, creating and updating requests; role management.
-Out: file attachments, comments, notifications, public access, anything outside the company.
-Who may use it: people whose verified email is on an allowed company domain and who an admin has given a role.
+In: what the tool does.
+Out: what it must not do.
+Who may use it: which company domains and which roles (viewer, editor, admin).
 
-## Evidence on Hand
+## Capabilities and Constraints
 
-Twelve invented sample requests in `src/server/db/schema.ts`. No real data is in this repository.
+Which systems does it read or change? Which words must it use? What is undecided?
 
 ## Product Principles
 
-1. Plain words over jargon.
-2. Dense, scannable tables over decoration.
-3. Access is decided by the server, never by hiding a button.
+Three to five rules that every screen follows.
 
 ## Accessibility & Inclusion
 
-Pages must pass the automated WCAG A and AA scan in the browser tests.
+Any needs or standards the tool must meet.

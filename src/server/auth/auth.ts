@@ -10,8 +10,23 @@ const PROVIDER_ID = 'oidc'
 
 const profileSchema = z.object({
   email: z.string().optional(),
-  email_verified: z.union([z.boolean(), z.literal('true'), z.literal('false')]).optional()
+  email_verified: z.union([z.boolean(), z.literal('true'), z.literal('false')]).optional(),
+  verified_primary_email: z.array(z.string()).optional(),
+  verified_secondary_email: z.array(z.string()).optional()
 })
+
+type Claims = z.infer<typeof profileSchema>
+
+function claimsVerifyEmail(claims: Claims): boolean {
+  if (isVerified(claims.email_verified)) return true
+  const email = claims.email?.toLowerCase()
+  if (!email) return false
+  const listed = [
+    ...(claims.verified_primary_email ?? []),
+    ...(claims.verified_secondary_email ?? [])
+  ]
+  return listed.some((item) => item.toLowerCase() === email)
+}
 
 export function emailDomainAllowed(email: string, allowedDomains: readonly string[]): boolean {
   const domain = email.toLowerCase().split('@').at(-1) ?? ''
@@ -82,7 +97,7 @@ function authOptions(): BetterAuthOptions {
             requireEmailVerification: true,
             mapProfileToUser: (profile: unknown) => {
               const claims = profileSchema.parse(profile)
-              if (!isVerified(claims.email_verified)) {
+              if (!claimsVerifyEmail(claims)) {
                 throw new APIError('FORBIDDEN', {
                   code: 'email_not_verified',
                   message: 'Email not verified'
@@ -94,7 +109,7 @@ function authOptions(): BetterAuthOptions {
                   message: 'Email domain not allowed'
                 })
               }
-              return {}
+              return { emailVerified: true }
             }
           }
         ]

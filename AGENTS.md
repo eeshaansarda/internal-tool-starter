@@ -4,11 +4,11 @@ A Next.js + React app for an internal company tool, built by people who may not 
 
 ## Start here
 
-1. Read `PRODUCT.md` (what the tool is for, who uses it, what is in and out of scope) and `DESIGN.md` (colours, type, spacing). If either is blank or still holds placeholder text, interview the person in plain language, fill it in with them, and run `pnpm design` after changing `DESIGN.md`.
+1. Read `PRODUCT.md` (what the tool is for, who uses it, what is in and out of scope) and `DESIGN.md` (colours, type, spacing). `PRODUCT.md` ships as an empty template. If it still holds questions, use the Impeccable skill in `.agents/skills/impeccable` (`/impeccable init`) to interview the person in plain language and write `PRODUCT.md`, then design `DESIGN.md` with it and run `pnpm design`.
 2. Read `docs/data.md` (where the data comes from, sample rows, who may see what). Ask the person for anything missing and write the answers there.
 3. Pick the matching recipe below before writing code.
 
-The request tracker under `src/features/requests` is a worked example. Copy its shape, then delete it once the first real feature exists (remove it from `src/features/registry.ts`, its pages under `src/app/(app)/requests`, and its tests).
+The request tracker is a worked example. Copy its shape, then delete it once the first real feature exists: its folder `src/features/requests`, its entry in `src/features/registry.ts`, the pages in `src/app/(app)/requests`, `src/app/api/requests`, the `request` table and `SEED_REQUESTS` in `src/server/db/schema.ts` (leave `app_user`), the `/requests` permissions in `src/lib/permissions.ts` if no longer needed, and the tests in `tests/e2e/requests.spec.ts`. The home page sends people to the first feature they may open.
 
 ## Recipes
 
@@ -40,17 +40,18 @@ Each recipe is a short checklist in `.agents/skills/<name>/SKILL.md`.
 ## Rules the checks enforce
 
 - No code comments. Put the reasoning in the commit message or `docs/`.
-- Colours and spacing come from `DESIGN.md` through theme tokens (`bg-primary`, `text-muted-foreground`), never `bg-blue-500` or `#ff0000`.
-- Every action and API route calls `requirePermission(...)` first and validates input with zod.
-- Secrets and settings are read in `src/server/env.ts` only; never write a key into code. `.env.example` lists each setting.
+- Colours come from `DESIGN.md` through theme tokens (`bg-primary`, `text-muted-foreground`), never `bg-blue-500`, `fill="#8884d8"` or a palette constant.
+- Settings are read through `readEnv()` in `src/server/env.ts` only, never `process.env`.
 - A lint error message names the fix. Follow it; do not switch the rule off. A switch-off needs a written reason and a person's approval.
+
+## Rules no tool checks (you must follow them)
+
+- Every server action and API route calls `requirePermission(...)` first and validates input with zod.
+- Never write a key into code. Add each new setting to `src/server/env.ts` and `.env.example`.
+- Change the database only by appending to `MIGRATIONS` in `src/server/db/schema.ts` (`CREATE TABLE IF NOT EXISTS`, `ALTER TABLE ... ADD COLUMN IF NOT EXISTS`); never edit a statement already there.
 - Do not add a package without telling the person why.
-
-## Never
-
-- Weaken a check, skip hooks, or delete a test to get green.
-- Commit `.env*` files or real data.
-- Build anything outside the scope written in `PRODUCT.md` without asking the person.
+- Never weaken a check, skip hooks, or delete a test to get green. Never commit `.env*` files or real data.
+- Build nothing outside the scope written in `PRODUCT.md` without asking the person.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

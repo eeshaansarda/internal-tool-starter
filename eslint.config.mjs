@@ -85,7 +85,7 @@ const COLOUR_MESSAGE =
 
 const STYLE_SYNTAX = [
   {
-    selector: String.raw`JSXAttribute[name.name='style'] Literal[value=/^\s*(#[0-9a-fA-F]{3,8}|(rgb|hsl|oklch|lab|lch|color)a?\()/]`,
+    selector: String.raw`Literal[value=/^\s*(#[0-9a-fA-F]{3,8}|(rgb|hsl|oklch|lab|lch|color)a?\()[^ ]*\s*$/]`,
     message: COLOUR_MESSAGE
   }
 ]
@@ -212,6 +212,22 @@ export default defineConfig(
     files: ['src/**'],
     ignores: ['src/app/**'],
     rules: { 'import-x/no-default-export': 'error' }
+  },
+
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/server/env.ts', ...TEST_FILES],
+    rules: {
+      'no-restricted-properties': [
+        'error',
+        {
+          object: 'process',
+          property: 'env',
+          message:
+            'Read settings through readEnv() in src/server/env.ts so each one is validated and listed in .env.example. Add the setting there.'
+        }
+      ]
+    }
   },
 
   unicorn.configs.unopinionated,

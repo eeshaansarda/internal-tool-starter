@@ -6,6 +6,7 @@ export interface Identity {
   name: string
   emailVerified: boolean
   nonceOverride?: string
+  verifiedEmailClaimOnly?: boolean
 }
 
 export interface OidcProvider {
@@ -32,7 +33,14 @@ export async function startOidcProvider(port = 0): Promise<OidcProvider> {
     token.payload.sub = provider.identity.email
     token.payload.email = provider.identity.email
     token.payload.name = provider.identity.name
-    token.payload.email_verified = provider.identity.emailVerified
+    if (provider.identity.verifiedEmailClaimOnly) {
+      delete token.payload.email_verified
+      if (provider.identity.emailVerified) {
+        token.payload.verified_primary_email = [provider.identity.email]
+      }
+    } else {
+      token.payload.email_verified = provider.identity.emailVerified
+    }
     if (provider.identity.nonceOverride) token.payload.nonce = provider.identity.nonceOverride
   })
   return provider

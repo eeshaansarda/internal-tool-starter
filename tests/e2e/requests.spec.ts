@@ -13,6 +13,14 @@ test.describe('request tracker example', () => {
     await expect(page).toHaveURL(/q=badge/)
     await expect(page.getByRole('link', { name: 'Replace broken badge reader' })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Laptop for new designer' })).toBeHidden()
+    await page.getByLabel('Search requests').fill('')
+    await expect(page.getByRole('link', { name: 'Laptop for new designer' })).toBeVisible()
+    const firstRow = page.getByRole('row').nth(1)
+    await expect(firstRow).toContainText('Tablet for site visits')
+    await page.getByRole('button', { name: 'Title' }).click()
+    await expect(firstRow).toContainText('Docking station for hot desk')
+    await page.getByRole('button', { name: 'Title' }).click()
+    await expect(firstRow).toContainText('Whiteboard for planning room')
   })
 
   test('shows the status chart', async ({ page }) => {

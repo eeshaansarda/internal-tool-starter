@@ -53,8 +53,15 @@ export async function listUsers(): Promise<AppUser[]> {
   return rows.map(toUser)
 }
 
-export async function setRoles(email: string, roles: readonly Role[]): Promise<void> {
+export async function setRoles(email: string, roles: readonly Role[]): Promise<boolean> {
   const known = roles.filter((role) => ROLES.includes(role))
   const db = await getDb()
-  await db.query('UPDATE app_user SET roles = $2 WHERE email = $1', [email, known])
+  const rows = await db.query(
+    `UPDATE app_user SET roles = $2
+     WHERE email = $1
+       AND ($3 OR NOT ('admin' = ANY(app_user.roles)) OR EXISTS (SELECT 1 FROM app_user other WHERE other.email <> $1 AND 'admin' = ANY(other.roles)))
+     RETURNING email`,
+    [email, known, known.includes('admin')]
+  )
+  return rows.length > 0
 }
